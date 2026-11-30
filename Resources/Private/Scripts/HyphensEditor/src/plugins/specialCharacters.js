@@ -2,13 +2,13 @@
 import { ViewRange, ButtonView } from 'ckeditor5-exports';
 
 import InsertCharacterCommand from '../commands/insertCharacter';
-import './hyphens.css';
+import './specialCharacters.css';
 import { CKEDITOR_TOOLBAR_ENABLED } from '../manifest.config';
 import { isSvgIcon } from '../characters';
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function HyphensFactory(config, characters, i18nRegistry) {
+function SpecialCharactersFactory(config, characters, i18nRegistry) {
     const markedCharacters = characters.filter(({ markInBackend }) => markInBackend);
     const classNames = new Map(markedCharacters.map(({ character, key }) => [character, key]));
     const markedCharactersPattern = new RegExp(
@@ -16,7 +16,7 @@ function HyphensFactory(config, characters, i18nRegistry) {
         'u',
     );
 
-    return function Hyphens(editor) {
+    return function SpecialCharacters(editor) {
         characters.forEach(({ commandName, character }) => {
             editor.commands.add(commandName, InsertCharacterCommand(editor, character));
         });
@@ -104,4 +104,4 @@ function HyphensFactory(config, characters, i18nRegistry) {
     };
 }
 
-export default HyphensFactory;
+export default SpecialCharactersFactory;

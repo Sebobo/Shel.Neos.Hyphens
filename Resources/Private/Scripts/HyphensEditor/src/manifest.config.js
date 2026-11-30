@@ -1,4 +1,4 @@
-import HyphensFactory from './plugins/hyphens';
+import SpecialCharactersFactory from './plugins/specialCharacters';
 import { isCharacterEnabled } from './characters';
 
 /* global CKEDITOR_VERSION */
@@ -26,8 +26,8 @@ const addPlugin =
 export const initializeConfigRegistry = (ckEditorRegistry, editorConfig, characters, i18nRegistry) => {
     const config = ckEditorRegistry.get('config');
 
-    const HyphensPlugin = HyphensFactory(editorConfig, characters, i18nRegistry);
-    config.set('hyphens', addPlugin(HyphensPlugin, characters));
+    const SpecialCharactersPlugin = SpecialCharactersFactory(editorConfig, characters, i18nRegistry);
+    config.set('hyphens', addPlugin(SpecialCharactersPlugin, characters));
 
     return config;
 };
