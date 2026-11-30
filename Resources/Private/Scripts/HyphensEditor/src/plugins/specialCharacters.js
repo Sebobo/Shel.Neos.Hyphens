@@ -10,7 +10,7 @@ const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function SpecialCharactersFactory(config, characters, i18nRegistry) {
     const markedCharacters = characters.filter(({ markInBackend }) => markInBackend);
-    const classNames = new Map(markedCharacters.map(({ character, key }) => [character, key]));
+    const classNames = new Map(markedCharacters.map(({ character, className }) => [character, className]));
     const markedCharactersPattern = new RegExp(
         `(${markedCharacters.map(({ character }) => escapeRegExp(character)).join('|')})`,
         'u',

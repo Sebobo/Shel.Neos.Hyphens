@@ -3,6 +3,10 @@ const LEGACY_EDITOR_OPTIONS = {
     nbsp: 'nbsp',
 };
 
+// Built-in characters keep their previous class so existing backend styles still apply
+const toClassName = (key) =>
+    ['special-char', `special-char--${key}`, ...(key in LEGACY_EDITOR_OPTIONS ? [key] : [])].join(' ');
+
 const toCommandName = (key) => `insert${key.charAt(0).toUpperCase()}${key.slice(1)}Entity`;
 
 export const getCharacters = (config) =>
@@ -22,6 +26,7 @@ export const getCharacters = (config) =>
                 markInBackend: Boolean(definition.markInBackend),
                 shortcut: definition.shortcut || null,
                 commandName: toCommandName(key),
+                className: toClassName(key),
             });
             return characters;
         }, []);
