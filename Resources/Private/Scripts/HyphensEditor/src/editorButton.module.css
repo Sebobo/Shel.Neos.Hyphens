@@ -1,3 +1,7 @@
 .btnWithoutPadding {
     padding: 0;
 }
+
+.icon {
+    display: contents;
+}

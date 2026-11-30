@@ -1,61 +1,55 @@
 // Neos.Ui 8.3 -> 9.0 compatible import
 import { ViewRange, ButtonView } from 'ckeditor5-exports';
 
-import ShyCommand from '../commands/shy';
-import NbspCommand from '../commands/nbsp';
+import InsertCharacterCommand from '../commands/insertCharacter';
 import './hyphens.css';
 import { CKEDITOR_TOOLBAR_ENABLED } from '../manifest.config';
 
-const softHyphenCharacter = '\u00AD';
-const nbspCharacter = '\u00A0';
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function HyphensFactory(config) {
+function HyphensFactory(config, characters, i18nRegistry) {
+    const markedCharacters = characters.filter(({ markInBackend }) => markInBackend);
+    const classNames = new Map(markedCharacters.map(({ character, key }) => [character, key]));
+    const markedCharactersPattern = new RegExp(
+        `(${markedCharacters.map(({ character }) => escapeRegExp(character)).join('|')})`,
+        'u',
+    );
+
     return function Hyphens(editor) {
-        editor.commands.add('insertShyEntity', ShyCommand(editor));
-        editor.commands.add('insertNbspEntity', NbspCommand(editor));
+        characters.forEach(({ commandName, character }) => {
+            editor.commands.add(commandName, InsertCharacterCommand(editor, character));
+        });
 
-        if (config.shortcut) {
+        if (config.shortcut && editor.commands.get('insertShyEntity')) {
             editor.keystrokes.set(config.shortcut, 'insertShyEntity');
         }
 
         // Add buttons to ckeditor toolbar for CKEditor version 47 and higher which is enabled in Neos 9.1+
         if (CKEDITOR_TOOLBAR_ENABLED) {
-            editor.ui.componentFactory.add('hyphens', () => {
-                const buttonView = new ButtonView();
+            characters.forEach(({ commandName, icon, label }) => {
+                editor.ui.componentFactory.add(commandName, () => {
+                    const buttonView = new ButtonView();
 
-                buttonView.set({
-                    label: 'Insert soft hyphen',
-                    withText: false,
-                    tooltip: true,
-                    icon: '<svg xmlns="http://www.w3.org/2000/svg" width="18.109" height="9.697" viewBox="0, 0, 18.109, 9.697"><g stroke="currentColor" stroke-miterlimit="3.864" fill="none"><path d="M2.596 1a5.44 5.44 0 0 0 0 7.697m12.918 0a5.44 5.44 0 0 0 0-7.697" stroke-width=".907"></path><path d="M4.52 4.848h9.07" stroke-width="1.814"></path></g></svg>',
+                    buttonView.set({
+                        label: i18nRegistry.translate(label),
+                        withText: false,
+                        tooltip: true,
+                        icon,
+                    });
+
+                    // Execute the command when button is clicked
+                    buttonView.on('execute', () => {
+                        editor.execute(commandName);
+                        editor.editing.view.focus();
+                    });
+
+                    return buttonView;
                 });
-
-                // Execute the command when button is clicked
-                buttonView.on('execute', () => {
-                    editor.execute('insertShyEntity');
-                    editor.editing.view.focus();
-                });
-
-                return buttonView;
             });
-            editor.ui.componentFactory.add('nbsp', () => {
-                const buttonView = new ButtonView();
+        }
 
-                buttonView.set({
-                    label: 'Insert non-breaking space',
-                    withText: false,
-                    tooltip: true,
-                    icon: '<svg width="18px" height="9px" viewBox="0 0 18 9" version="1.1" xmlns="http://www.w3.org/2000/svg"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="square"><path d="M16.3846154,2.61538462 L16.3846154,7.53846154 M16.3846154,7.53846154 L1.61538462,7.53846154 M1.61538462,2.61538462 L1.61538462,7.53846154" id="Combined-Shape" stroke="currentColor" stroke-width="1.8"></path></g></svg>',
-                });
-
-                // Execute the command when button is clicked
-                buttonView.on('execute', () => {
-                    editor.execute('insertNbspEntity');
-                    editor.editing.view.focus();
-                });
-
-                return buttonView;
-            });
+        if (markedCharacters.length === 0) {
+            return;
         }
 
         editor.conversion.for('editingDowncast').add((dispatcher) => {
@@ -72,7 +66,7 @@ function HyphensFactory(config) {
                     let modelPosition = data.range.start;
                     let viewPosition = conversionApi.mapper.toViewPosition(modelPosition);
 
-                    const dataChunks = data.item.data.split(/([\u00AD,\u00A0])/);
+                    const dataChunks = data.item.data.split(markedCharactersPattern);
 
                     for (let i = 0; i < dataChunks.length; i++) {
                         const chunk = dataChunks[i];
@@ -84,12 +78,14 @@ function HyphensFactory(config) {
                         viewWriter.insert(viewPosition, viewWriter.createText(chunk));
 
                         // Wrap special characters with spans and matching classes for styling
-                        if (chunk === nbspCharacter || chunk === softHyphenCharacter) {
-                            const characterClass = chunk === nbspCharacter ? 'nbsp' : 'shy';
+                        if (classNames.has(chunk)) {
                             const viewSpaceSpan = viewWriter.createAttributeElement('span', {
-                                class: characterClass,
+                                class: classNames.get(chunk),
                             });
-                            const modelWrapRange = new ViewRange(modelPosition, modelPosition.getShiftedBy(1));
+                            const modelWrapRange = new ViewRange(
+                                modelPosition,
+                                modelPosition.getShiftedBy(chunk.length),
+                            );
                             const viewWrapRange = conversionApi.mapper.toViewRange(modelWrapRange);
 
                             viewWriter.wrap(viewWrapRange, viewSpaceSpan);

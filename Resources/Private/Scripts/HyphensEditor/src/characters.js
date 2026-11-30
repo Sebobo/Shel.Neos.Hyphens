@@ -1,0 +1,29 @@
+const LEGACY_EDITOR_OPTIONS = {
+    shy: 'hyphens',
+    nbsp: 'nbsp',
+};
+
+const toCommandName = (key) => `insert${key.charAt(0).toUpperCase()}${key.slice(1)}Entity`;
+
+export const getCharacters = (config) =>
+    Object.entries((config && config.characters) || {})
+        .filter(([, definition]) => definition)
+        .reduce((characters, [key, definition]) => {
+            const codePoint = parseInt(String(definition.character), 16);
+            if (Number.isNaN(codePoint)) {
+                console.error(`Shel.Neos.Hyphens: "${definition.character}" of character "${key}" is no hex code`);
+                return characters;
+            }
+            characters.push({
+                key,
+                character: String.fromCodePoint(codePoint),
+                icon: definition.icon,
+                label: definition.label || key,
+                markInBackend: Boolean(definition.markInBackend),
+                commandName: toCommandName(key),
+            });
+            return characters;
+        }, []);
+
+export const isCharacterEnabled = (editorOptions, key) =>
+    Boolean(editorOptions && LEGACY_EDITOR_OPTIONS[key] && editorOptions[LEGACY_EDITOR_OPTIONS[key]]);
