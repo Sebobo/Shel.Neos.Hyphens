@@ -25,5 +25,12 @@ export const getCharacters = (config) =>
             return characters;
         }, []);
 
-export const isCharacterEnabled = (editorOptions, key) =>
-    Boolean(editorOptions && LEGACY_EDITOR_OPTIONS[key] && editorOptions[LEGACY_EDITOR_OPTIONS[key]]);
+export const isCharacterEnabled = (editorOptions, key) => {
+    if (!editorOptions) {
+        return false;
+    }
+    if (editorOptions.specialCharacters && editorOptions.specialCharacters[key]) {
+        return true;
+    }
+    return Boolean(LEGACY_EDITOR_OPTIONS[key] && editorOptions[LEGACY_EDITOR_OPTIONS[key]]);
+};
