@@ -1,10 +1,10 @@
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
-import { Button } from '@neos-project/react-ui-components';
+import { Button, IconButton } from '@neos-project/react-ui-components';
 import { neos } from '@neos-project/neos-ui-decorators';
 
 import style from './editorButton.module.css';
-import { isCharacterEnabled } from './characters';
+import { isCharacterEnabled, isSvgIcon } from './characters';
 
 const BUTTON_PROPS = [
     'formattingRule',
@@ -34,12 +34,25 @@ class SpecialCharacterButtonComponent extends PureComponent {
             if (BUTTON_PROPS.indexOf(key) === -1) carry[key] = this.props[key];
             return carry;
         }, {});
+        const title = this.props.i18nRegistry.translate(this.props.tooltip);
+
+        if (!isSvgIcon(this.props.icon)) {
+            return (
+                <IconButton
+                    {...finalProps}
+                    icon={this.props.icon}
+                    isActive={Boolean(this.props.isActive)}
+                    title={title}
+                />
+            );
+        }
+
         return (
             <Button
                 {...finalProps}
                 isActive={Boolean(this.props.isActive)}
                 className={style.btnWithoutPadding}
-                title={this.props.i18nRegistry.translate(this.props.tooltip)}
+                title={title}
             >
                 <span className={style.icon} dangerouslySetInnerHTML={{ __html: this.props.icon }} />
             </Button>

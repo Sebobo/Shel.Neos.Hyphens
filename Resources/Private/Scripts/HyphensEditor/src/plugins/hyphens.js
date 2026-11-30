@@ -4,6 +4,7 @@ import { ViewRange, ButtonView } from 'ckeditor5-exports';
 import InsertCharacterCommand from '../commands/insertCharacter';
 import './hyphens.css';
 import { CKEDITOR_TOOLBAR_ENABLED } from '../manifest.config';
+import { isSvgIcon } from '../characters';
 
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -26,16 +27,17 @@ function HyphensFactory(config, characters, i18nRegistry) {
 
         // Add buttons to ckeditor toolbar for CKEditor version 47 and higher which is enabled in Neos 9.1+
         if (CKEDITOR_TOOLBAR_ENABLED) {
-            characters.forEach(({ commandName, icon, label }) => {
+            characters.forEach(({ commandName, character, icon, label }) => {
                 editor.ui.componentFactory.add(commandName, () => {
                     const buttonView = new ButtonView();
+                    const translatedLabel = i18nRegistry.translate(label);
 
-                    buttonView.set({
-                        label: i18nRegistry.translate(label),
-                        withText: false,
-                        tooltip: true,
-                        icon,
-                    });
+                    // The CKEditor toolbar only supports SVG icons, so other icons fall back to the character as text
+                    buttonView.set(
+                        isSvgIcon(icon)
+                            ? { label: translatedLabel, withText: false, tooltip: true, icon }
+                            : { label: character, withText: true, tooltip: translatedLabel },
+                    );
 
                     // Execute the command when button is clicked
                     buttonView.on('execute', () => {

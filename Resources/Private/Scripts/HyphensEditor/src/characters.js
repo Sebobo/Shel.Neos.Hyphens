@@ -34,3 +34,5 @@ export const isCharacterEnabled = (editorOptions, key) => {
     }
     return Boolean(LEGACY_EDITOR_OPTIONS[key] && editorOptions[LEGACY_EDITOR_OPTIONS[key]]);
 };
+
+export const isSvgIcon = (icon) => typeof icon === 'string' && icon.trim().startsWith('<svg');
