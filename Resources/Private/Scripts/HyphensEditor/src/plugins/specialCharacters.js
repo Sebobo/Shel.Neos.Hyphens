@@ -25,6 +25,11 @@ function SpecialCharactersFactory(config, characters, i18nRegistry) {
             editor.keystrokes.set(config.shortcut, 'insertShyEntity');
         }
 
+        const enabledKeys = editor.config.get('shelSpecialCharacters.enabledKeys') || [];
+        characters
+            .filter(({ key, shortcut }) => shortcut && enabledKeys.includes(key))
+            .forEach(({ commandName, shortcut }) => editor.keystrokes.set(shortcut, commandName));
+
         // Add buttons to ckeditor toolbar for CKEditor version 47 and higher which is enabled in Neos 9.1+
         if (CKEDITOR_TOOLBAR_ENABLED) {
             characters.forEach(({ commandName, character, icon, label }) => {

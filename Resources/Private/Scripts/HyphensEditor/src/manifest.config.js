@@ -13,6 +13,9 @@ const addPlugin =
         if (enabledCharacters.length > 0) {
             ckEditorConfiguration.plugins = ckEditorConfiguration.plugins || [];
             ckEditorConfiguration.plugins.push(Plugin);
+            ckEditorConfiguration.shelSpecialCharacters = {
+                enabledKeys: enabledCharacters.map(({ key }) => key),
+            };
 
             // Add buttons to ckeditor toolbar for CKEditor version 47 and higher which is enabled in Neos 9.1+
             if (CKEDITOR_TOOLBAR_ENABLED) {

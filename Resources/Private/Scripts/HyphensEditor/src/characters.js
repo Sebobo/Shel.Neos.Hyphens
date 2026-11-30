@@ -20,6 +20,7 @@ export const getCharacters = (config) =>
                 icon: definition.icon,
                 label: definition.label || key,
                 markInBackend: Boolean(definition.markInBackend),
+                shortcut: definition.shortcut || null,
                 commandName: toCommandName(key),
             });
             return characters;
