@@ -12,6 +12,8 @@ const options = {
     loader: {
         '.js': 'tsx',
     },
+    // Ignore tsconfig.json files in parent directories (e.g. the Neos project root)
+    tsconfigRaw: {},
     alias: extensibilityMap,
     outdir: '../../../Public/HyphensEditor',
 };
