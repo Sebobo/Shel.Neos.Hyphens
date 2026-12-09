@@ -6,7 +6,8 @@
 
 ## Introduction
 
-This package provides a button to insert soft hyphens and non-breaking spaces for the inline editor in Neos CMS.
+This package provides buttons to insert soft hyphens, non-breaking spaces and any other configured special character
+for the inline editor in Neos CMS.
 
 Many browsers support some kind of hyphenation via CSS, but it doesn't work reliably on all systems
 and not with all languages. See the [CanIuse](https://caniuse.com/#feat=css-hyphens) table for details.
@@ -89,9 +90,59 @@ Enable it for a node with editable text like this:
 
 This will add a new button to insert a non-breaking space.
 
+### Custom characters
+
+Every button is defined in the setting `characters`. Soft hyphen (`shy`) and non-breaking space (`nbsp`) are
+configured there by default, and you can add your own, for example an em dash:
+
+```yaml
+Neos:
+  Neos:
+    Ui:
+      frontendConfiguration:
+        'Shel.Neos:HyphensEditor':
+          characters:
+            emDash:
+              character: '2014'
+              icon: 'minus'
+              label: 'Vendor.Site:Main:insertEmDash'
+              markInBackend: false
+              shortcut: [ 'Ctrl', 'Shift', 69 ]
+```
+
+| Option          | Description                                                                                       |
+|-----------------|---------------------------------------------------------------------------------------------------|
+| `character`     | Unicode code point as hex string, e.g. `'2014'`. Quote it, so YAML keeps leading zeros            |
+| `icon`          | Inline SVG string or a Font Awesome icon name. The Neos 9.1 toolbar only shows SVGs and displays the character itself for icon names |
+| `label`         | Tooltip, either a translation id or plain text                                                    |
+| `markInBackend` | Highlights the character while editing, see [styling](#special-character-styling-in-the-backend) |
+| `shortcut`      | Optional keyboard shortcut in CKEditor keystroke format                                           |
+
+Set an entry to `null` to remove a character.
+
+Enable characters for a node with editable text like this:
+
+```yaml
+'Neos.NodeTypes:Text':
+  properties:
+    text:
+      ui:
+        inline:
+          editorOptions:
+            specialCharacters:
+              shy: true
+              emDash: true
+```
+
+`hyphens: true` and `nbsp: true` keep working as shorthand for `specialCharacters.shy` and `specialCharacters.nbsp`.
+
 ## Customization
 
-### Hyphen & non-breaking space styling in the backend
+### Special character styling in the backend
+
+Characters with `markInBackend: true` are wrapped in a `span` with the classes `special-char` and
+`special-char--<key>` while editing, e.g. `special-char--emDash`. Soft hyphen and non-breaking space additionally
+keep their classes `shy` and `nbsp`.
 
 You can provide your own styling by referencing your own stylesheet.
 See the file `Override.Page.fusion` on how the default styling is included.

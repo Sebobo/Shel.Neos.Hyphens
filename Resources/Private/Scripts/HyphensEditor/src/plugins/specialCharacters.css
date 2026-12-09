@@ -1,11 +1,14 @@
-.ck-content .shy {
+.ck-content .special-char {
     background: rgba(175, 224, 239, .3);
-    padding: 0 .2em;
-    position: relative;
     border-radius: 3px;
 }
 
-.ck-content .shy::before {
+.ck-content .special-char--shy {
+    padding: 0 .2em;
+    position: relative;
+}
+
+.ck-content .special-char--shy::before {
     content: '';
     border-bottom: .1em solid currentColor;
     width: .2em;
@@ -14,14 +17,14 @@
     top: 50%;
 }
 
-.ck-content .nbsp {
+.ck-content .special-char--nbsp {
+    background: none;
     position: relative;
-    border-radius: 3px;
     margin: 0 0.05ch;
     padding: 0 0.1ch;
 }
 
-.ck-content .nbsp::before {
+.ck-content .special-char--nbsp::before {
     content: '';
     border-bottom: 0.2ch solid currentColor;
     width: 100%;
@@ -30,7 +33,7 @@
     bottom: 0.3ch;
 }
 
-.ck-content .nbsp::after {
+.ck-content .special-char--nbsp::after {
     content: '';
     position: absolute;
     left: 0;
